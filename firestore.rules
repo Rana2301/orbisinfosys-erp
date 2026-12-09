@@ -1,0 +1,260 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Firebase Spark (Free) Plan Security Rules — Orbis Infosys
+    // Hierarchy:
+    //   super_admin (UID: XRGxwJqUfGWzL8Ypy8T0OCFFSo33) -> adds/removes admin, sub_admin, employees
+    //   admin / sub_admin -> adds/removes sub_admin & grants/revokes/removes employees (engineer)
+    //                        plus full operational & configuration access (calls, attendance, tech logs, settings)
+    //   engineer -> field & service workflows
+    // Any user with status == 'disabled' (except pinned super_admin) is immediately blocked.
+    // =========================================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return isAuthenticated() && request.auth.uid == 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33';
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasUserProfile() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Super Admin is always active; all other users require an active profile.
+    function isActiveUser() {
+      return isSuperAdmin() || (hasUserProfile() && currentUserDoc().data.status == 'active');
+    }
+
+    function hasRole(role) {
+      return isActiveUser() && hasUserProfile() && currentUserDoc().data.role == role;
+    }
+
+    function isAdminOrSubAdminRole() {
+      return hasRole('admin') || hasRole('sub_admin');
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || isAdminOrSubAdminRole();
+    }
+
+    function isSubAdmin() {
+      return hasRole('sub_admin');
+    }
+
+    function isAdminOrSubAdmin() {
+      return isAdmin() || isSubAdmin();
+    }
+
+    function isEngineer() {
+      return hasRole('engineer');
+    }
+
+    function isValidRole(role) {
+      return role in ['super_admin', 'admin', 'sub_admin', 'engineer'];
+    }
+
+    function isEmployeeOrSubAdminRole(role) {
+      return role in ['sub_admin', 'engineer'];
+    }
+
+    function isValidUserStatus(status) {
+      return status in ['active', 'disabled'];
+    }
+
+    // =========================================================================
+    // 1. users
+    // =========================================================================
+    match /users/{userId} {
+      allow read: if isActiveUser();
+
+      // Super Admin can ONLY create Admin (or own Super Admin bootstrap doc);
+      // Admin / Sub Admin can create only sub_admin / engineer
+      allow create: if isValidRole(request.resource.data.role) &&
+        isValidUserStatus(request.resource.data.status) && (
+          (
+            isSuperAdmin() &&
+            (
+              (userId == 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' && request.resource.data.role == 'super_admin' && request.resource.data.status == 'active') ||
+              (userId != 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' && request.resource.data.role == 'admin')
+            )
+          ) ||
+          (
+            isAdminOrSubAdminRole() &&
+            isActiveUser() &&
+            userId != 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' &&
+            isEmployeeOrSubAdminRole(request.resource.data.role)
+          )
+        );
+
+      // Super Admin can manage ONLY Admin accounts (and own bootstrap doc);
+      // Admin / Sub Admin can grant/revoke/edit sub_admins and employees (cannot touch super_admin, admins, or self role/status)
+      allow update: if (
+        isSuperAdmin() &&
+        isValidRole(request.resource.data.role) &&
+        isValidUserStatus(request.resource.data.status) &&
+        (
+          (userId == 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' && request.resource.data.role == 'super_admin' && request.resource.data.status == 'active') ||
+          (userId != 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' && resource.data.role == 'admin' && request.resource.data.role == 'admin')
+        )
+      ) || (
+        isAdminOrSubAdminRole() &&
+        isActiveUser() &&
+        userId != 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' &&
+        userId != request.auth.uid &&
+        isEmployeeOrSubAdminRole(resource.data.role) &&
+        isEmployeeOrSubAdminRole(request.resource.data.role) &&
+        isValidUserStatus(request.resource.data.status)
+      ) || (
+        isActiveUser() &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcm_token', 'phone', 'updated_at']) &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.status == resource.data.status
+      );
+
+      // Super Admin can remove ONLY admins;
+      // Admin / Sub Admin can remove other sub_admins and employees only
+      allow delete: if userId != 'XRGxwJqUfGWzL8Ypy8T0OCFFSo33' &&
+        userId != request.auth.uid && (
+          (isSuperAdmin() && resource.data.role == 'admin') ||
+          (isAdminOrSubAdminRole() && isActiveUser() && isEmployeeOrSubAdminRole(resource.data.role))
+        );
+    }
+
+    // =========================================================================
+    // 2. attendance_logs
+    // =========================================================================
+    match /attendance_logs/{logId} {
+      allow read: if isAdminOrSubAdmin() || (
+        isEngineer() && resource.data.engineer_id == request.auth.uid
+      );
+
+      allow create: if isAdminOrSubAdmin() || (
+        isEngineer() &&
+        request.resource.data.engineer_id == request.auth.uid &&
+        request.resource.data.keys().hasAll(['engineer_id', 'date', 'status'])
+      );
+
+      allow update: if isAdminOrSubAdmin() || (
+        isEngineer() &&
+        resource.data.engineer_id == request.auth.uid &&
+        request.resource.data.engineer_id == resource.data.engineer_id
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 3. daily_calls
+    // =========================================================================
+    match /daily_calls/{callId} {
+      allow read: if isAdminOrSubAdmin() || isEngineer();
+
+      allow create: if isAdminOrSubAdmin() || isEngineer() || (
+        request.resource.data.source == 'public_web' &&
+        request.resource.data.status in ['Pending', 'Open', 'Assigned'] &&
+        request.resource.data.keys().hasAll(['ticket_no', 'customer_name', 'customer_phone', 'issue_description'])
+      );
+
+      allow update: if isAdminOrSubAdmin() || (
+        isEngineer() && (
+          (
+            resource.data.get('assigned_engineer_id', '') == request.auth.uid &&
+            request.resource.data.get('assigned_engineer_id', '') == resource.data.get('assigned_engineer_id', '')
+          ) || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'assigned_engineer_id',
+              'assigned_engineer_name',
+              'assigned_by_uid',
+              'assigned_by_name',
+              'assigned_at',
+              'status',
+              'pending_reason',
+              'sheets_synced',
+              'sheets_synced_at',
+              'updated_at'
+            ]) && (
+              (
+                request.resource.data.get('assigned_engineer_id', '') != '' &&
+                request.resource.data.status in ['Assigned', resource.data.status]
+              ) || (
+                request.resource.data.get('assigned_engineer_id', '') == '' &&
+                request.resource.data.status in ['Pending', resource.data.status]
+              )
+            )
+          )
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 4. service_tech_logs (Restricted: Readable by super_admin, admin, sub_admin & owning engineer)
+    // =========================================================================
+    match /service_tech_logs/{techLogId} {
+      allow read: if isAdminOrSubAdmin() || (
+        isEngineer() && resource.data.engineer_id == request.auth.uid
+      );
+
+      allow create: if isAdminOrSubAdmin() || (
+        isEngineer() &&
+        request.resource.data.engineer_id == request.auth.uid &&
+        request.resource.data.keys().hasAll(['call_id', 'engineer_id', 'parts_replaced'])
+      );
+
+      allow update, delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // 5. notification_templates
+    // =========================================================================
+    match /notification_templates/{templateId} {
+      allow read: if isActiveUser();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // =========================================================================
+    // Operational Alerts & Office Settings
+    // =========================================================================
+    match /alert_events/{alertId} {
+      allow read: if isAdminOrSubAdmin() || (
+        isActiveUser() && resource.data.target_uid == request.auth.uid
+      );
+      allow create: if isActiveUser();
+      allow update: if isAdminOrSubAdmin() || (
+        isActiveUser() &&
+        resource.data.target_uid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'acknowledged',
+          'acknowledged_at',
+          'acknowledged_by'
+        ])
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /office_settings/public_sync {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /office_settings/{docId} {
+      allow read: if isActiveUser();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

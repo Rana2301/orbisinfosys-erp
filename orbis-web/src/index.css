@@ -1,0 +1,342 @@
+@import "tailwindcss";
+
+@theme {
+  /* Smooth Ocean & Sapphire Blue Shades */
+  --color-orbis-blue-900: #1a4066;
+  --color-orbis-blue-800: #214e7a;
+  --color-orbis-blue-700: #275b87;
+  --color-orbis-blue-600: #2e6da4;
+  --color-orbis-blue-500: #4686bd;
+  --color-orbis-blue-400: #6ea6d6;
+  --color-orbis-blue-300: #9dc6e8;
+  --color-orbis-blue-200: #c6dff4;
+  --color-orbis-blue-100: #e3effa;
+  --color-orbis-blue-50: #f2f7fc;
+
+  /* Smooth Champagne, Honey & Satin Gold Shades */
+  --color-orbis-gold-800: #6e4e18;
+  --color-orbis-gold-700: #8a6220;
+  --color-orbis-gold-600: #a87828;
+  --color-orbis-gold-500: #c69135;
+  --color-orbis-gold-400: #deb056;
+  --color-orbis-gold-300: #ebd08d;
+  --color-orbis-gold-200: #f4e3b8;
+  --color-orbis-gold-100: #fbf1d8;
+  --color-orbis-gold-50: #fefaf0;
+
+  /* Warm Ivory & Champagne-Mist Light Surfaces (High contrast vs white) */
+  --color-pearl-50: #f2ede2;
+  --color-pearl-100: #e8e0cf;
+  --color-ivory-50: #fffdf8;
+  --color-ink-800: #1e3752;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f2ede2;
+    color: #1e3752;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.orbis-brand-surface {
+  background: radial-gradient(circle at 86% 18%, rgba(222, 176, 86, 0.35), transparent 44%),
+    radial-gradient(circle at 14% 82%, rgba(110, 166, 214, 0.25), transparent 46%),
+    linear-gradient(125deg, #1a4066 0%, #275b87 52%, #8a6220 100%);
+}
+
+.orbis-light-surface {
+  background: radial-gradient(circle at 85% 15%, rgba(222, 176, 86, 0.24), transparent 46%),
+    radial-gradient(circle at 15% 85%, rgba(70, 134, 189, 0.2), transparent 48%),
+    linear-gradient(145deg, #efe9dc 0%, #f7f4ec 55%, #e8f0f8 100%);
+}
+
+.orbis-gold-border {
+  border-color: rgba(168, 120, 40, 0.38);
+}
+
+.orbis-card-light {
+  background: linear-gradient(180deg, #fffdf8 0%, #faf5e8 100%);
+}
+
+.orbis-form-surface {
+  background: radial-gradient(circle at 10% 10%, rgba(198, 223, 244, 0.55), transparent 52%),
+    radial-gradient(circle at 92% 90%, rgba(244, 227, 184, 0.48), transparent 50%),
+    linear-gradient(155deg, #f0f6fc 0%, #fffdf8 48%, #eef4fb 100%);
+}
+
+.orbis-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #9dc6e8 #f2ede2;
+}
+
+.orbis-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.orbis-scrollbar::-webkit-scrollbar-track {
+  background: #f2ede2;
+  border-radius: 9999px;
+}
+
+.orbis-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #9dc6e8;
+  border-radius: 9999px;
+  border: 2px solid #f2ede2;
+}
+
+.orbis-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #4686bd;
+}
+
+@keyframes orbisSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orbis-slide-down {
+  animation: orbisSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes orbisSplashIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes orbisSplashFloatGlow {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 8px 18px rgba(14, 165, 233, 0.28));
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+    filter: drop-shadow(0 12px 26px rgba(26, 64, 102, 0.36));
+  }
+}
+
+.orbis-splash-logo {
+  animation:
+    orbisSplashIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    orbisSplashFloatGlow 2.2s ease-in-out 0.48s infinite;
+}
+
+/* Unified Glassy Button & Tab System */
+.orbis-btn-primary {
+  border: 1px solid rgba(244, 227, 184, 0.55);
+  background: linear-gradient(135deg, rgba(26, 64, 102, 0.93) 0%, rgba(39, 91, 135, 0.9) 55%, rgba(168, 120, 40, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px -6px rgba(26, 64, 102, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.orbis-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 10px 22px -8px rgba(26, 64, 102, 0.5);
+}
+
+.orbis-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-emerald {
+  border: 1px solid rgba(167, 243, 208, 0.6);
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.92) 0%, rgba(16, 185, 129, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 16px -6px rgba(5, 150, 105, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.orbis-btn-emerald:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.orbis-btn-emerald:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-amber {
+  border: 1px solid rgba(253, 230, 138, 0.62);
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.92) 0%, rgba(245, 158, 11, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 6px 14px -6px rgba(217, 119, 6, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.orbis-btn-amber:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.orbis-btn-amber:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-danger {
+  border: 1px solid rgba(254, 205, 211, 0.58);
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.92) 0%, rgba(244, 63, 94, 0.88) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 14px -6px rgba(225, 29, 72, 0.36);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.orbis-btn-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.orbis-btn-danger:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-glass-dark {
+  border: 1px solid rgba(244, 227, 184, 0.4);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 4px 12px -4px rgba(1, 30, 44, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.orbis-btn-glass-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(244, 227, 184, 0.68);
+}
+
+.orbis-btn-glass-dark:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-glass-gold {
+  border: 1px solid rgba(244, 227, 184, 0.56);
+  background: rgba(198, 145, 53, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 4px 12px -4px rgba(1, 30, 44, 0.32);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.orbis-btn-glass-gold:hover:not(:disabled) {
+  background: rgba(198, 145, 53, 0.38);
+  border-color: rgba(251, 241, 216, 0.78);
+}
+
+.orbis-btn-glass-gold:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-btn-glass-light {
+  border: 1px solid rgba(157, 198, 232, 0.68);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px -3px rgba(26, 64, 102, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.orbis-btn-glass-light:hover:not(:disabled) {
+  background: rgba(242, 247, 252, 0.96);
+  border-color: rgba(70, 134, 189, 0.72);
+}
+
+.orbis-btn-glass-light:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.orbis-tab-track {
+  border: 1px solid rgba(157, 198, 232, 0.6);
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 8px -3px rgba(26, 64, 102, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.orbis-tab-track-dark {
+  border: 1px solid rgba(244, 227, 184, 0.36);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.orbis-tab-active {
+  border: 1px solid rgba(244, 227, 184, 0.45);
+  background: linear-gradient(135deg, rgba(26, 64, 102, 0.95) 0%, rgba(39, 91, 135, 0.92) 100%);
+  color: #fbf1d8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 3px 10px -4px rgba(26, 64, 102, 0.5);
+}
