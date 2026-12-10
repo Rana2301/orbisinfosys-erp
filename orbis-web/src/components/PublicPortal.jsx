@@ -523,13 +523,15 @@ export function PublicPortal() {
                                   Reason: {call.pending_reason}
                                 </span>
                               )}
-                                <span
-                                  key={cat}
-                                  className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200"
-                                >
-                                  <Wrench className="h-2.5 w-2.5 text-slate-500" strokeWidth={1.75} />
-                                  {cat}
-                                </span>
+                            {call._categories.map((cat) => (
+                              <span
+                                key={cat}
+                                className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-slate-200"
+                              >
+                                <Wrench className="h-2.5 w-2.5 text-slate-500" strokeWidth={1.75} />
+                                {cat}
+                              </span>
+                            ))}
                             {call.device_brand_model && (
                               <span className="wrap-anywhere rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                                 {call.device_brand_model}

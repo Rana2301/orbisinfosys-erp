@@ -124,3 +124,14 @@ test('PWA auto-update uses updateViaCache none, no-cache headers, and versioned 
     )
   );
 });
+
+test('PublicPortal maps _categories safely and App wraps root in ErrorBoundary', () => {
+  const publicSource = fs.readFileSync(
+    path.join(webRoot, 'src', 'components', 'PublicPortal.jsx'),
+    'utf8'
+  );
+  const appSource = fs.readFileSync(path.join(webRoot, 'src', 'App.jsx'), 'utf8');
+
+  assert.match(publicSource, /call\._categories\.map\(\(cat\)\s*=>/);
+  assert.match(appSource, /getDerivedStateFromError/);
+});

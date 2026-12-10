@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orbis-web-shell-v14';
+const CACHE_NAME = 'orbis-web-shell-v15';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

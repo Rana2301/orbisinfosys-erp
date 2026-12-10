@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Component, useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { AutomationHubPanel } from './components/admin/AutomationHubPanel';
 import { AssignedCallNotifications } from './components/AssignedCallNotifications';
@@ -114,13 +114,65 @@ function AppShell() {
   );
 }
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, errorMessage: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return {
+      hasError: true,
+      errorMessage: error?.message || 'Unexpected application error.',
+    };
+  }
+
+  componentDidCatch(error) {
+    if (typeof console !== 'undefined') {
+      console.error('Orbis App ErrorBoundary caught:', error);
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="orbis-light-surface flex min-h-dvh w-full items-center justify-center px-4 py-8">
+          <div className="w-full max-w-md rounded-2xl border border-orbis-blue-200 bg-white p-6 text-center shadow-xl">
+            <img
+              src="/orbis-logo-clear.png"
+              alt="Orbis Infosys"
+              className="mx-auto h-12 w-auto object-contain"
+            />
+            <h1 className="mt-4 text-lg font-extrabold text-ink-800">
+              Something went wrong
+            </h1>
+            <p className="mt-1.5 text-xs text-slate-600">
+              {this.state.errorMessage}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="orbis-btn-primary mt-5 inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-xs font-bold text-white"
+            >
+              Reload Web App
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
-    <OrbisDataProvider>
-      <div className="flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
-        <PwaInstallBanner />
-        <AppShell />
-      </div>
-    </OrbisDataProvider>
+    <AppErrorBoundary>
+      <OrbisDataProvider>
+        <div className="flex min-h-dvh w-full min-w-0 flex-col overflow-x-clip">
+          <PwaInstallBanner />
+          <AppShell />
+        </div>
+      </OrbisDataProvider>
+    </AppErrorBoundary>
   );
 }
